@@ -52,11 +52,12 @@ TEST_CASE("Legacy pending draws retain the async heuristic", "[video_core][async
     REQUIRE_FALSE(Vulkan::CanDiscardPendingDraw(false, false, 0, 0));
 }
 
-TEST_CASE("Mesh draws can be skipped unless a stage writes storage", "[video_core][async_draw]") {
-    REQUIRE(Vulkan::NativeStagesAllowSkip(false, false));
-    REQUIRE(Vulkan::NativeStagesAllowSkip(false, true));
-    REQUIRE(Vulkan::NativeStagesAllowSkip(true, false));
-    REQUIRE_FALSE(Vulkan::NativeStagesAllowSkip(true, true));
+TEST_CASE("Pending mesh draws keep storage writes and emulated draws",
+          "[video_core][async_draw][native_pending]") {
+    REQUIRE(Vulkan::NativeMeshAllowsSkip(false, false));
+    REQUIRE_FALSE(Vulkan::NativeMeshAllowsSkip(false, true));
+    REQUIRE_FALSE(Vulkan::NativeMeshAllowsSkip(true, false));
+    REQUIRE_FALSE(Vulkan::NativeMeshAllowsSkip(true, true));
 }
 
 TEST_CASE("A native draw that must wait is classified by why", "[video_core][async_draw]") {

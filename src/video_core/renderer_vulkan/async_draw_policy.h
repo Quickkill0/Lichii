@@ -56,26 +56,26 @@ constexpr bool ColorWritesHaveHistory(u32 count, Map&& map, Writes&& writes,
     return writes_any;
 }
 
-/// Whether a native draw's stages let it be skipped while its pipeline builds. A task or mesh
-/// program that writes storage can fill buffers later work reads, so that draw waits; other mesh
-/// draws follow the same rules as vertex draws. A mesh draw while the Z-pass counter runs may be
-/// skipped too: the game reads a lower count for the frames the pipeline builds, while waiting for
-/// it froze Ocarina of Time for 3 to 5 s at a time in new areas.
-/// @param mesh           The draw runs task/mesh programs.
+/// Whether a native mesh draw may be skipped while its pipeline builds. An emulated mesh draw
+/// waits, and so does one whose task or mesh program writes storage, which can fill buffers later
+/// work reads; other mesh draws follow the same rules as vertex draws. A mesh draw while the
+/// Z-pass counter runs may be skipped too: the game reads a lower count for the frames the
+/// pipeline builds, while waiting for it froze Ocarina of Time for 3 to 5 s at a time in new areas.
+/// @param emulated_mesh  The draw's mesh pipeline is emulated.
 /// @param writes_storage A stage of its pipeline writes storage buffers, images or global memory.
-constexpr bool NativeStagesAllowSkip(bool mesh, bool writes_storage) {
-    return !mesh || !writes_storage;
+constexpr bool NativeMeshAllowsSkip(bool emulated_mesh, bool writes_storage) {
+    return !emulated_mesh && !writes_storage;
 }
 
 /// Why a native draw waits for its unbuilt pipeline with no time limit in Bounded or Skip mode.
 enum class NativeWaitReason { MeshStorage, NoDepthTest, NoColorWrite, NewTarget, Count };
 
-/// @param mesh_storage The draw runs task/mesh programs and a stage writes storage.
+/// @param mesh_waits   The draw is a mesh draw that is emulated or whose stages write storage.
 /// @param depth_test   A depth buffer is bound and the depth test is on.
 /// @param writes_color The draw writes color into at least one render target.
-constexpr NativeWaitReason ClassifyNativeWait(bool mesh_storage, bool depth_test,
+constexpr NativeWaitReason ClassifyNativeWait(bool mesh_waits, bool depth_test,
                                               bool writes_color) {
-    if (mesh_storage) {
+    if (mesh_waits) {
         return NativeWaitReason::MeshStorage;
     }
     if (!depth_test) {
