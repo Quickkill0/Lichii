@@ -28,6 +28,8 @@ concurrency:
 
 jobs:
   dispatch:
+    # Forks publish nightlies only on manual dispatch.
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'zortos293/Lichii'
     name: Start the nightly build
     runs-on: ubuntu-24.04
     permissions:
